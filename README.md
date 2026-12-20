@@ -12,7 +12,7 @@ price-based automations.
 
 ## Install (HACS custom repository)
 
-1. HACS → ⋮ → Custom repositories → add `https://github.com/jdolieslager/ha-budget-thuis`, category **Integration**.
+1. HACS → ⋮ → Custom repositories → add `https://github.com/reischlago/ha-budget-thuis`, category **Integration**.
 2. Install "Budget Thuis", restart Home Assistant.
 3. Settings → Devices & Services → Add Integration → **Budget Thuis**.
 4. Enter your account email. Budget Thuis sends you a **login link** by e-mail
@@ -43,6 +43,8 @@ One "Budget Thuis" device with:
 | Net cost yesterday | EUR | supplier-reported |
 | Consumption / production this month | kWh | month-to-date |
 | Net cost this month | EUR | month-to-date |
+| Gas usage / cost latest day | m³ / EUR | latest reported completed day; date and estimate status in attributes |
+| Gas usage / cost this month | m³ / EUR | reported completed days; missing and estimated day counts in attributes |
 | Next free energy start / end | timestamp | upcoming free-energy windows (all in attributes) |
 | Fixed supply cost / Contract type / Contract start / Meter reading mandate | — | diagnostic |
 | **Free energy active / eligible** (binary) | — | free-energy status |
@@ -50,6 +52,11 @@ One "Budget Thuis" device with:
 Usage/cost/account data comes from a **separate, slower coordinator** (updates a
 few times a day — this data is daily, T+1), so it doesn't affect price polling.
 Prices refresh on the interval you configure.
+
+Gas readings may be delayed or estimated. Month-to-date gas totals include only
+days reported by the supplier, and a missing daily cost makes the monthly gas
+cost unknown. History is recorded from installation onward; these sensors do not
+backfill earlier readings.
 
 Price sensors use **no `device_class`** (a per-kWh price is a measurement, not a
 `monetary` currency value) with `state_class: measurement` — which is exactly

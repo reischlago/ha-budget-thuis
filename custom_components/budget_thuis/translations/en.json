@@ -110,6 +110,18 @@
       "percentage_of_max": {
         "name": "Percentage of max price"
       },
+      "gas_usage_latest": {
+        "name": "Gas usage latest day"
+      },
+      "gas_cost_latest": {
+        "name": "Gas cost latest day"
+      },
+      "gas_usage_month": {
+        "name": "Gas usage this month"
+      },
+      "gas_cost_month": {
+        "name": "Gas cost this month"
+      },
       "monthly_advance_amount": {
         "name": "Monthly advance amount"
       },

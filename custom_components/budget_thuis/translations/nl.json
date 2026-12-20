@@ -110,6 +110,18 @@
       "percentage_of_max": {
         "name": "Percentage of max price"
       },
+      "gas_usage_latest": {
+        "name": "Gasverbruik laatste dag"
+      },
+      "gas_cost_latest": {
+        "name": "Gaskosten laatste dag"
+      },
+      "gas_usage_month": {
+        "name": "Gasverbruik deze maand"
+      },
+      "gas_cost_month": {
+        "name": "Gaskosten deze maand"
+      },
       "monthly_advance_amount": {
         "name": "Monthly advance amount"
       },

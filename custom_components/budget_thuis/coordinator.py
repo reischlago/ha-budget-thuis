@@ -12,7 +12,6 @@ from zoneinfo import ZoneInfo
 
 from aiobudgetthuis import (
     BudgetThuisAuthError,
-    BudgetThuisClient,
     BudgetThuisConnectionError,
     ContractInfo,
     FreeEnergyStatus,
@@ -36,6 +35,7 @@ from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
 )
+from .gas import GasBudgetThuisClient as BudgetThuisClient, GasSummary
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine
@@ -154,6 +154,7 @@ class AccountData:
 
     advance: MonthlyAmount | None = None
     usage: UsageSummary | None = None
+    gas: GasSummary | None = None
     free_energy: FreeEnergyStatus | None = None
     contract: ContractInfo | None = None
     mandate: Mandate | None = None
@@ -239,16 +240,17 @@ class AccountCoordinator(DataUpdateCoordinator[AccountData]):
                 failed.add(label)
                 return None
 
-        advance, usage, free_energy, contract, mandate = await asyncio.gather(
+        advance, usage, gas, free_energy, contract, mandate = await asyncio.gather(
             _best_effort(client.monthly_amount(token, cid), "installment"),
             _best_effort(
                 client.usage_summary(token, cid, usage_from, tomorrow), "usage"
             ),
+            _best_effort(client.gas_summary(token, cid, usage_from, now), "gas usage"),
             _best_effort(client.free_energy_status(token, cid), "free_energy"),
             _best_effort(client.contract_info(token, cid), "contract_info"),
             _best_effort(client.daily_reading_mandate(token, cid), "mandate"),
         )
-        results = (advance, usage, free_energy, contract, mandate)
+        results = (advance, usage, gas, free_energy, contract, mandate)
         if failed and all(r is None for r in results):
             raise UpdateFailed(
                 f"all account endpoints failed: {', '.join(sorted(failed))}"
@@ -266,6 +268,7 @@ class AccountCoordinator(DataUpdateCoordinator[AccountData]):
         return AccountData(
             advance=advance,
             usage=_month_summary(usage, month_start) if usage else None,
+            gas=gas,
             free_energy=free_energy,
             contract=contract,
             mandate=mandate,

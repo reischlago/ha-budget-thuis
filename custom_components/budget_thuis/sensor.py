@@ -25,7 +25,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy, UnitOfVolume
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_time_change
 import homeassistant.util.dt as dt_util
@@ -195,6 +195,45 @@ def _latest(a: AccountData, getter: Callable[[UsageDay], float]) -> float | None
 
 
 ACCOUNT_SENSORS: tuple[AccountSensorDescription, ...] = (
+    AccountSensorDescription(
+        key="gas_usage_latest",
+        translation_key="gas_usage_latest",
+        native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+        suggested_display_precision=3,
+        value_fn=lambda a: a.gas.latest.usage if a.gas else None,
+        section_fn=lambda a: a.gas,
+    ),
+    AccountSensorDescription(
+        key="gas_cost_latest",
+        translation_key="gas_cost_latest",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        suggested_display_precision=2,
+        value_fn=lambda a: a.gas.latest.cost if a.gas else None,
+        section_fn=lambda a: a.gas,
+    ),
+    AccountSensorDescription(
+        key="gas_usage_month",
+        translation_key="gas_usage_month",
+        device_class=SensorDeviceClass.GAS,
+        native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+        state_class=SensorStateClass.TOTAL,
+        monthly_reset=True,
+        suggested_display_precision=3,
+        value_fn=lambda a: a.gas.month_usage if a.gas else None,
+        section_fn=lambda a: a.gas,
+    ),
+    AccountSensorDescription(
+        key="gas_cost_month",
+        translation_key="gas_cost_month",
+        device_class=SensorDeviceClass.MONETARY,
+        native_unit_of_measurement=CURRENCY,
+        state_class=SensorStateClass.TOTAL,
+        monthly_reset=True,
+        suggested_display_precision=2,
+        value_fn=lambda a: a.gas.month_cost if a.gas else None,
+        section_fn=lambda a: a.gas,
+    ),
     AccountSensorDescription(
         key="monthly_advance_amount",
         translation_key="monthly_advance_amount",
@@ -430,6 +469,21 @@ class AccountSensor(BudgetThuisEntity[AccountCoordinator], SensorEntity):
     @override
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Expose the installment bounds and free-energy periods."""
+        if self.entity_description.key in {"gas_usage_latest", "gas_cost_latest"}:
+            gas = self.coordinator.data.gas
+            if gas:
+                return {
+                    "reading_date": gas.latest.date.isoformat(),
+                    "estimated": gas.latest.estimated,
+                }
+        if self.entity_description.key in {"gas_usage_month", "gas_cost_month"}:
+            gas = self.coordinator.data.gas
+            if gas:
+                return {
+                    "reported_days": gas.month_days,
+                    "unreported_days": gas.missing_days,
+                    "estimated_days": gas.estimated_days,
+                }
         if self.entity_description.key == "monthly_advance_amount":
             adv = self.coordinator.data.advance
             if adv:

@@ -144,6 +144,7 @@ def mock_client() -> Generator[MagicMock]:
         client.usage_summary.return_value = UsageSummary.from_days(
             usage_days_from_details(load_json_object_fixture("usage_details.json"))
         )
+        client.gas_summary.return_value = None
         client.free_energy_status.return_value = FreeEnergyStatus.from_dict(
             load_json_object_fixture("free_energy.json")
         )

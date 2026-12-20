@@ -4,12 +4,12 @@
   "codeowners": ["@jdolieslager"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/jdolieslager/ha-budget-thuis",
+  "documentation": "https://github.com/reischlago/ha-budget-thuis",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/jdolieslager/ha-budget-thuis/issues",
+  "issue_tracker": "https://github.com/reischlago/ha-budget-thuis/issues",
   "loggers": ["aiobudgetthuis"],
   "quality_scale": "bronze",
   "requirements": ["aiobudgetthuis==0.1.1"],
-  "version": "0.2.3"
+  "version": "0.2.4"
 }
